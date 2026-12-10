@@ -4,80 +4,78 @@
 
 分析公共運輸班次與站點準點狀況。
 
-## 資料表與欄位
+## 已建立資料表
 
-### Route（路線方向）
+### ROUTE（路線方向）
 
 一筆資料代表一條路線的一個行駛方向，例如 307 路去程。
 
-| 欄位          | 說明                       |
-| ------------- | -------------------------- |
-| ROUTE_ID      | 主鍵                       |
-| ROUTE_NO      | 路線編號，例如 307、紅12   |
-| ROUTE_NAME    | 路線名稱                   |
-| OPERATOR_NAME | 營運業者名稱               |
-| DIRECTION     | 行駛方向，例如去程、返程   |
-| IS_ACTIVE     | 路線方向是否營運中預設為 1 |
+| 欄位          | 說明                                 |
+| ------------- | ------------------------------------ |
+| ROUTE_ID      | 資料庫自動產生的主鍵                 |
+| ROUTE_NO      | 來源資料中的路線編號，例如 307、紅12 |
+| ROUTE_NAME    | 路線名稱                             |
+| OPERATOR_NAME | 營運業者名稱                         |
+| DIRECTION     | 行駛方向，例如去程、返程             |
+| IS_ACTIVE     | 路線方向是否營運中；新增時預設為 1   |
 
-### Stop（站點）
+### STOP（站點）
 
 一筆資料代表一個站點。
 
-| 欄位      | 說明           |
-| --------- | -------------- |
-| StopID    | 站點代碼，主鍵 |
-| StopName  | 站點名稱       |
-| Address   | 地址           |
-| District  | 行政區         |
-| Latitude  | 緯度           |
-| Longitude | 經度           |
-| IsActive  | 站點是否啟用   |
+| 欄位      | 說明                                       |
+| --------- | ------------------------------------------ |
+| STOP_ID   | 資料庫自動產生的主鍵                       |
+| STOP_NO   | 來源資料中的站點編號                       |
+| STOP_NAME | 站點名稱                                   |
+| DISTRICT  | 行政區，可為空值                           |
+| LATITUDE  | 緯度，可為空值；若有值，範圍為 -90 至 90   |
+| LONGITUDE | 經度，可為空值；若有值，範圍為 -180 至 180 |
+| IS_ACTIVE | 站點是否啟用；新增時預設為 1               |
 
-### RouteStop（路線停靠站）
+## 規劃中資料表
 
-一筆資料代表某條路線上的一個停靠位置。
+### ROUTE_STOP（路線停靠站）
 
-| 欄位         | 說明                       |
-| ------------ | -------------------------- |
-| RouteID      | 路線代碼，外鍵，參照 Route |
-| StopID       | 站點代碼，外鍵，參照 Stop  |
-| StopSequence | 該站在路線上的順序         |
-| Direction    | 行駛方向                   |
+一筆資料代表某個路線方向上的一個停靠位置。行駛方向由 `ROUTE_ID` 對應的 `ROUTE` 資料決定。
 
-### Trip（班次）
+| 欄位          | 說明                                           |
+| ------------- | ---------------------------------------------- |
+| ROUTE_ID      | 路線資料的內部 ID，外鍵，參照 `ROUTE.ROUTE_ID` |
+| STOP_ID       | 站點資料的內部 ID，外鍵，參照 `STOP.STOP_ID`   |
+| STOP_SEQUENCE | 該站在此路線方向上的順序                       |
 
-一筆資料代表某條路線在特定營運日的一個班次。
+### TRIP（班次）
 
-| 欄位               | 說明                       |
-| ------------------ | -------------------------- |
-| TripID             | 班次代碼，主鍵             |
-| RouteID            | 路線代碼，外鍵，參照 Route |
-| ServiceDate        | 營運日期                   |
-| Direction          | 行駛方向                   |
-| ScheduledStartTime | 預定發車時間               |
-| VehicleType        | 車型                       |
-| TripStatus         | 班次狀態                   |
+一筆資料代表某個路線方向在特定營運日的一個班次。行駛方向由 `ROUTE_ID` 對應的 `ROUTE` 資料決定。
 
-### StopTime（班次停靠紀錄）
+| 欄位                 | 說明                                           |
+| -------------------- | ---------------------------------------------- |
+| TRIP_ID              | 班次主鍵                                       |
+| ROUTE_ID             | 路線資料的內部 ID，外鍵，參照 `ROUTE.ROUTE_ID` |
+| SERVICE_DATE         | 營運日期                                       |
+| SCHEDULED_START_TIME | 預定發車時間                                   |
+| VEHICLE_TYPE         | 車型                                           |
+| TRIP_STATUS          | 班次狀態                                       |
+
+### STOP_TIME（班次停靠紀錄）
 
 一筆資料代表某班次在某站的一次停靠。
 
-| 欄位                   | 說明                      |
-| ---------------------- | ------------------------- |
-| TripID                 | 班次代碼，外鍵，參照 Trip |
-| StopID                 | 站點代碼，外鍵，參照 Stop |
-| StopSequence           | 該站在此班次中的順序      |
-| ScheduledArrivalTime   | 預定到站時間              |
-| ActualArrivalTime      | 實際到站時間              |
-| ScheduledDepartureTime | 預定離站時間              |
-| ActualDepartureTime    | 實際離站時間              |
-| IsCancelled            | 此站停靠是否取消          |
+| 欄位                     | 說明                                         |
+| ------------------------ | -------------------------------------------- |
+| TRIP_ID                  | 班次 ID，外鍵，參照 `TRIP.TRIP_ID`           |
+| STOP_ID                  | 站點資料的內部 ID，外鍵，參照 `STOP.STOP_ID` |
+| STOP_SEQUENCE            | 該站在此班次中的順序                         |
+| SCHEDULED_ARRIVAL_TIME   | 預定到站時間                                 |
+| ACTUAL_ARRIVAL_TIME      | 實際到站時間                                 |
+| SCHEDULED_DEPARTURE_TIME | 預定離站時間                                 |
+| ACTUAL_DEPARTURE_TIME    | 實際離站時間                                 |
+| IS_CANCELLED             | 此站停靠是否取消                             |
 
 ## 資料表關係
 
-- 一條路線可以有多筆 RouteStop 紀錄。
-- 一個站點可以出現在多筆 RouteStop 紀錄中。
-- Route 和 Stop 透過 RouteStop 建立多對多關係。
-- 一條路線可以有多個班次。
-- 一個班次可以有多筆 StopTime 紀錄。
-- 一個站點可以出現在多筆 StopTime 紀錄中。
+- 一筆 `ROUTE` 可以對應多筆 `ROUTE_STOP`；一筆 `STOP` 也可以對應多筆 `ROUTE_STOP`。因此 `ROUTE` 和 `STOP` 透過 `ROUTE_STOP` 建立多對多關係。
+- 一筆 `ROUTE` 可以對應多筆 `TRIP`。
+- 一筆 `TRIP` 可以對應多筆 `STOP_TIME`。
+- 一筆 `STOP` 可以出現在多筆 `STOP_TIME` 中。
