@@ -1,0 +1,25 @@
+USE TransitDataWarehouse;
+
+CREATE TABLE ROUTE_STOP(
+	ROUTE_ID      BIGINT NOT NULL, --路線資料的內部 ID
+    STOP_ID       BIGINT NOT NULL, --站點資料的內部 ID
+    STOP_SEQUENCE INT    NOT NULL, --此站在路線上的順序
+
+	-- 同一路線的站序不可重複，組合作為主鍵
+    CONSTRAINT PK_ROUTE_STOP
+        PRIMARY KEY (ROUTE_ID, STOP_SEQUENCE),
+
+    -- 路線外鍵
+    CONSTRAINT FK_ROUTE_STOP_ROUTE
+        FOREIGN KEY (ROUTE_ID)
+        REFERENCES dbo.ROUTE (ROUTE_ID),
+
+    -- 站點外鍵
+    CONSTRAINT FK_ROUTE_STOP_STOP
+        FOREIGN KEY (STOP_ID)
+        REFERENCES dbo.STOP (STOP_ID),
+
+    -- 站序必須是正整數
+    CONSTRAINT CK_ROUTE_STOP_SEQUENCE
+        CHECK (STOP_SEQUENCE > 0)
+)
